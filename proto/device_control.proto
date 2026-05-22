@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package example.icd.v1;
+
+// Minimal interface control document (ICD) for a device command channel.
+// Field numbers are the wire contract. Do not reuse removed field numbers.
+message DeviceCommand {
+  uint32 sequence_id = 1;
+  CommandType type = 2;
+  oneof payload {
+    SetLed set_led = 3;
+    GetStatus get_status = 4;
+  }
+}
+
+enum CommandType {
+  COMMAND_TYPE_UNSPECIFIED = 0;
+  COMMAND_TYPE_SET_LED = 1;
+  COMMAND_TYPE_GET_STATUS = 2;
+}
+
+message SetLed {
+  Led led = 1;
+  bool enabled = 2;
+  uint32 brightness_percent = 3;
+}
+
+message GetStatus {
+  bool include_faults = 1;
+}
+
+enum Led {
+  LED_UNSPECIFIED = 0;
+  LED_RED = 1;
+  LED_GREEN = 2;
+  LED_BLUE = 3;
+}
+
+message DeviceStatus {
+  uint32 sequence_id = 1;
+  bool ready = 2;
+  uint32 uptime_seconds = 3;
+  repeated Fault faults = 4;
+}
+
+message Fault {
+  uint32 code = 1;
+  string description = 2;
+}
